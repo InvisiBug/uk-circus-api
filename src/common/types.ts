@@ -9,12 +9,12 @@ export type EventVendor = {
 };
 
 export type Event = {
-  id: string;
+  id?: string;
   name: string;
   description: string;
   dates: {
-    from: string;
-    to: string;
+    start: Date | null;
+    finish: Date | null;
   };
   vendors?: EventVendor[];
 };
@@ -25,9 +25,9 @@ export type EventWorkshop = {
   name: string;
   prop: string;
   instructor: string;
-  date: string;
-  startTime: string;
-  endTime: string;
+  date: Date;
+  startTime: Date;
+  endTime: Date;
   level: string;
   location: string;
   description: string;

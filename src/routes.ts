@@ -45,7 +45,7 @@ export function createApiRouter(database: Db, workshopsDatabase: Db, apiWriteKey
   router.get(
     "/api/events",
     asyncHandler(async (_req, res) => {
-      const results = await events.find().sort({ "dates.from": 1 }).toArray();
+      const results = await events.find().sort({ "dates.start": 1 }).toArray();
       res.json(results.map(serializeEvent));
     }),
   );
@@ -69,6 +69,7 @@ export function createApiRouter(database: Db, workshopsDatabase: Db, apiWriteKey
       const { id: _ignoredId, _id: _ignoredMongoId, sourceId: _ignoredSourceId, ...event } = body;
       const name = typeof event.name === "string" ? event.name.trim() : "";
       if (!name) return res.status(400).json({ error: "Event name is required." });
+      event.dates = normalizeEventDates(event.dates);
 
       const now = new Date();
       const result = await events.findOneAndUpdate(
@@ -93,6 +94,7 @@ export function createApiRouter(database: Db, workshopsDatabase: Db, apiWriteKey
       const eventId = parseObjectId(param(req.params.eventId));
       if (!eventId) return res.status(400).json({ error: "Invalid event id." });
       const { id: _ignoredId, _id: _ignoredMongoId, sourceId: _ignoredSourceId, ...updates } = asDocument(req.body);
+      if (updates.dates !== undefined) updates.dates = normalizeEventDates(updates.dates);
       const result = await events.findOneAndUpdate(
         { _id: eventId },
         { $set: { ...updates, updatedAt: new Date() } },
@@ -126,7 +128,17 @@ export function createApiRouter(database: Db, workshopsDatabase: Db, apiWriteKey
       if (!event) return res.status(404).json({ error: "Event not found." });
       const { date, prop, instructor, cancelled } = req.query;
       const filter: Document = {};
-      if (typeof date === "string") filter.date = date;
+      if (typeof date === "string") {
+        const workshopDate = parseDate(date);
+        if (workshopDate) {
+          const nextDate = new Date(workshopDate);
+          nextDate.setUTCDate(nextDate.getUTCDate() + 1);
+          filter.$or = [
+            { date: { $gte: workshopDate, $lt: nextDate } },
+            { date: workshopDate.toISOString().slice(0, 10) },
+          ];
+        }
+      }
       if (typeof prop === "string") filter.prop = new RegExp(escapeRegex(prop), "i");
       if (typeof instructor === "string") filter.instructor = new RegExp(escapeRegex(instructor), "i");
       if (cancelled === "true" || cancelled === "false") filter.cancelled = cancelled === "true";
@@ -145,8 +157,15 @@ export function createApiRouter(database: Db, workshopsDatabase: Db, apiWriteKey
       const event = await events.findOne({ _id: eventId });
       if (!event) return res.status(404).json({ error: "Event not found." });
       const { _id: _ignoredId, id: _ignoredPublicId, eventId: _ignoredEventId, sourceId: _ignoredSourceId, ...body } = asDocument(req.body);
+      const workshopDate = parseDate(body.date);
+      const startTime = parseDate(body.startTime);
+      const endTime = parseDate(body.endTime);
+      if (!workshopDate || !startTime || !endTime) return res.status(400).json({ error: "A valid workshop date, start time, and end time are required." });
       const workshop = {
         ...body,
+        date: workshopDate,
+        startTime,
+        endTime,
         _id: new ObjectId(),
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -168,6 +187,18 @@ export function createApiRouter(database: Db, workshopsDatabase: Db, apiWriteKey
       const workshopId = parseObjectId(param(req.params.workshopId));
       if (!workshopId) return res.status(400).json({ error: "Invalid workshop id." });
       const { _id: _ignoredId, eventId: _ignoredEventId, id: _ignoredPublicId, sourceId: _ignoredSourceId, ...updates } = asDocument(req.body);
+      if (updates.date !== undefined) {
+        const workshopDate = parseDate(updates.date);
+        if (!workshopDate) return res.status(400).json({ error: "A valid workshop date is required." });
+        updates.date = workshopDate;
+      }
+      for (const timeField of ["startTime", "endTime"] as const) {
+        if (updates[timeField] !== undefined) {
+          const time = parseDate(updates[timeField]);
+          if (!time) return res.status(400).json({ error: `A valid workshop ${timeField} is required.` });
+          updates[timeField] = time;
+        }
+      }
       const workshops = workshopsDatabase.collection<WorkshopDocument>(event.name);
       const workshop = await workshops.findOneAndUpdate(
         { _id: workshopId },
@@ -201,12 +232,31 @@ export function createApiRouter(database: Db, workshopsDatabase: Db, apiWriteKey
 
 function serializeEvent(event: EventDocument): Event {
   const { _id, sourceId: _sourceId, createdAt: _createdAt, updatedAt: _updatedAt, ...details } = event;
-  return { id: String(_id), ...details };
+  return { id: String(_id), ...details, dates: normalizeEventDates(details.dates) as Event["dates"] };
 }
 
 function serializeWorkshop(workshop: WorkshopDocument, eventId: string): ApiEventWorkshop {
   const { _id, sourceId: _sourceId, createdAt: _createdAt, updatedAt: _updatedAt, ...details } = workshop;
-  return { id: String(_id), eventId, ...details };
+  return {
+    id: String(_id),
+    eventId,
+    ...details,
+    date: parseDate(details.date) ?? new Date(NaN),
+    startTime: parseDate(details.startTime) ?? new Date(NaN),
+    endTime: parseDate(details.endTime) ?? new Date(NaN),
+  };
+}
+
+function normalizeEventDates(value: unknown) {
+  const dates = asDocument(value);
+  return { start: parseDate(dates.start), finish: parseDate(dates.finish) };
+}
+
+function parseDate(value: unknown): Date | null {
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
+  if (typeof value !== "string" || !value.trim()) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
 }
 
 function asDocument(value: unknown): Document {
