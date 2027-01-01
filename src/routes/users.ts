@@ -5,6 +5,15 @@ import type { UserRouteDependencies } from "../types.ts";
 export const registerUserRoutes = (router: Router, { eventDatabase, writeAccess, asyncHandler }: UserRouteDependencies) => {
   const users = userCollection(eventDatabase);
 
+  router.get(
+    "/api/users",
+    asyncHandler(async (_req, res) => {
+      const results = await users.find().sort({ username: 1 }).toArray();
+
+      res.json(results.map(serializeUser));
+    }),
+  );
+
   router.post(
     "/api/users",
     asyncHandler(async (req, res) => {
@@ -31,15 +40,6 @@ export const registerUserRoutes = (router: Router, { eventDatabase, writeAccess,
   );
 
   router.get(
-    "/api/users",
-    asyncHandler(async (_req, res) => {
-      const results = await users.find().sort({ username: 1 }).toArray();
-
-      res.json(results.map(serializeUser));
-    }),
-  );
-
-  router.get(
     "/api/users/by-username/:username",
     asyncHandler(async (req, res) => {
       const username = param(req.params.username ?? "").trim();
@@ -53,14 +53,15 @@ export const registerUserRoutes = (router: Router, { eventDatabase, writeAccess,
   );
 
   router.patch(
-    "/api/users/:userId",
+    "/api/users/:_id",
     writeAccess,
     asyncHandler(async (req, res) => {
-      const userId = parseObjectId(param(req.params.userId ?? ""));
-      if (!userId) return res.status(400).json({ error: "Invalid user id." });
+      const _id = parseObjectId(param(req.params._id ?? ""));
+      console.log("🚀 ~ registerUserRoutes ~ req.params:", req.params);
+      if (!_id) return res.status(400).json({ error: "Invalid user id." });
       if (typeof req.body?.isAdmin !== "boolean") return res.status(400).json({ error: "Admin status must be true or false." });
 
-      const user = await users.findOneAndUpdate({ _id: userId }, { $set: { isAdmin: req.body.isAdmin } }, { returnDocument: "after" });
+      const user = await users.findOneAndUpdate({ _id }, { $set: { isAdmin: req.body.isAdmin } }, { returnDocument: "after" });
       if (!user) return res.status(404).json({ error: "User not found." });
 
       res.json(serializeUser(user));
@@ -68,13 +69,13 @@ export const registerUserRoutes = (router: Router, { eventDatabase, writeAccess,
   );
 
   router.delete(
-    "/api/users/:userId",
+    "/api/users/:_id",
     writeAccess,
     asyncHandler(async (req, res) => {
-      const userId = parseObjectId(param(req.params.userId ?? ""));
-      if (!userId) return res.status(400).json({ error: "Invalid user id." });
+      const _id = parseObjectId(param(req.params._id ?? ""));
+      if (!_id) return res.status(400).json({ error: "Invalid user id." });
 
-      const result = await users.deleteOne({ _id: userId });
+      const result = await users.deleteOne({ _id });
       if (!result.deletedCount) return res.status(404).json({ error: "User not found." });
 
       res.status(204).end();
