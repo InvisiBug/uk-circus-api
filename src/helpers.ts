@@ -27,7 +27,7 @@ export const serializeEvent = (event: EventDocument): Event => {
 
 export const serializeUser = (user: UserDocument): User => {
   return {
-    id: user._id.toHexString(),
+    _id: user._id.toHexString(),
     username: user.username,
     isAdmin: user.isAdmin,
     favouriteWorkshopIds: user.favouriteWorkshopIds ?? [],

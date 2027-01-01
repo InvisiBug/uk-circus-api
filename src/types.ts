@@ -45,7 +45,7 @@ export type ApiEventWorkshop = EventWorkshop & {
 
 /** Public user shape. New accounts begin without admin access or favourites. */
 export type User = {
-  id: string;
+  _id: string;
   username: string;
   isAdmin: boolean;
   favouriteWorkshopIds: string[];
@@ -70,7 +70,7 @@ export type WorkshopDocument = EventWorkshop & {
   updatedAt?: Date;
 };
 
-export type UserDocument = Omit<User, "id"> & {
+export type UserDocument = Omit<User, "_id"> & {
   _id: ObjectId;
   createdAt?: Date;
 };

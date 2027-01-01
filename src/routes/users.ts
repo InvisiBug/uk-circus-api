@@ -53,14 +53,14 @@ export const registerUserRoutes = (router: Router, { eventDatabase, writeAccess,
   );
 
   router.patch(
-    "/api/users/:username",
+    "/api/users/:userId",
     writeAccess,
     asyncHandler(async (req, res) => {
-      const username = param(req.params.username ?? "").trim();
-      if (!username) return res.status(400).json({ error: "Username is required." });
+      const userId = parseObjectId(param(req.params.userId ?? ""));
+      if (!userId) return res.status(400).json({ error: "Invalid user id." });
       if (typeof req.body?.isAdmin !== "boolean") return res.status(400).json({ error: "Admin status must be true or false." });
 
-      const user = await users.findOneAndUpdate({ username }, { $set: { isAdmin: req.body.isAdmin } }, { returnDocument: "after" });
+      const user = await users.findOneAndUpdate({ _id: userId }, { $set: { isAdmin: req.body.isAdmin } }, { returnDocument: "after" });
       if (!user) return res.status(404).json({ error: "User not found." });
 
       res.json(serializeUser(user));
