@@ -1,6 +1,6 @@
 # UK Circus API
 
-Small TypeScript/Express API for the circus web app. It stores events and their workshop schedules in MongoDB and provides JSON endpoints for the client. It uses the official MongoDB Node.js driver directly, with no ODM schemas; the document shapes follow `client/src/lib/types.ts` and `client/src/data` while remaining flexible as fields evolve. Events are in `MONGODB_DB.events`; workshops are in the separate `MONGODB_WORKSHOPS_DB` database, with one collection per event named exactly after that event.
+Small TypeScript/Express API for the circus web app. It stores events and their workshop schedules in MongoDB and provides JSON endpoints for the client. It uses the official MongoDB Node.js driver directly, with no ODM schemas; the document shapes follow `client/src/lib/types.ts` and `client/src/data` while remaining flexible as fields evolve. Events are in `MONGODB_DB.events`; workshops are in the separate `MONGODB_WORKSHOPS_DB` database, with one collection per event named by the event's MongoDB `_id`.
 
 ## Run locally
 

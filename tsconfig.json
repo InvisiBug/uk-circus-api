@@ -1,14 +1,37 @@
 {
+  // Visit https://aka.ms/tsconfig to read more about this file
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "rootDir": "src",
-    "outDir": "dist",
-    "strict": true,
+    // File Layout
+    "rootDir": "./src",
+    "outDir": "dist/",
+    "module":"nodenext",
+    "moduleResolution": "nodenext",
     "esModuleInterop": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions":true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "noEmit": false,
+
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "strict": true,
+    "verbatimModuleSyntax": false,
+    "allowSyntheticDefaultImports": true,
+    "noUncheckedSideEffectImports": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "plugins": [
+      {
+        "transform": "@zerollup/ts-transform-paths"
+      }
+    ],
   },
-  "include": ["src/**/*.ts"]
+  "ts-node": {
+  // Do not forget to `yarn add tsconfig-paths`
+  "require": ["tsconfig-paths/register"]
+  },
+  "include": ["src", "src/orchestrator/.ts",],
 }
