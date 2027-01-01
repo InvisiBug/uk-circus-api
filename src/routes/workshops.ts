@@ -67,6 +67,49 @@ export const registerWorkshopRoutes = (router: Router, { eventDatabase, workshop
     }),
   );
 
+  router.post(
+    "/api/events/:eventId/workshop-submissions",
+    asyncHandler(async (req, res) => {
+      const eventId = parseObjectId(param(req.params.eventId));
+      if (!eventId) return res.status(400).json({ error: "Invalid event id." });
+
+      const event = await events.findOne({ _id: eventId }, { projection: { _id: 1 } });
+      if (!event) return res.status(404).json({ error: "Event not found." });
+
+      const body = asDocument(req.body);
+      const name = typeof body.name === "string" ? body.name.trim() : "";
+      const prop = typeof body.prop === "string" ? body.prop.trim() : "";
+      const date = parseDate(body.date);
+      const startTime = parseDate(body.startTime);
+      const endTime = parseDate(body.endTime);
+      if (!name) return res.status(400).json({ error: "Workshop name is required." });
+      if (!prop) return res.status(400).json({ error: "Workshop category is required." });
+      if (!date || !startTime || !endTime) return res.status(400).json({ error: "A valid workshop date, start time, and end time are required." });
+
+      const workshop = {
+        day: typeof body.day === "string" ? body.day.trim() : "",
+        name,
+        prop,
+        instructor: typeof body.instructor === "string" ? body.instructor.trim() : "",
+        date,
+        startTime,
+        endTime,
+        level: typeof body.level === "string" ? body.level.trim() : "",
+        location: typeof body.location === "string" ? body.location.trim() : "",
+        description: typeof body.description === "string" ? body.description.trim() : "",
+        cancelled: false,
+        _id: new ObjectId(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      } as WorkshopDocument;
+
+      if (endTime <= startTime) return res.status(400).json({ error: "Workshop end time must be after its start time." });
+
+      await workshopsDatabase.collection<WorkshopDocument>(eventId.toHexString()).insertOne(workshop);
+      res.status(201).json(serializeWorkshop(workshop, eventId.toHexString()));
+    }),
+  );
+
   router.put(
     "/api/events/:eventId/workshops/:workshopId",
     writeAccess,
