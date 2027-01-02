@@ -2,7 +2,7 @@ import "dotenv/config";
 import cors from "cors";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { MongoClient } from "mongodb";
-import { createApiRouter } from "./routes/routes.ts";
+import { createApiRouter } from "./lib/routes/index";
 
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
@@ -27,16 +27,20 @@ app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: "Internal server error." });
 });
 
-await mongoClient.connect();
-await database.collection("events").createIndex({ sourceId: 1 }, { unique: true, sparse: true });
-await database.collection("users").createIndex({ username: 1 }, { unique: true });
+const start = async () => {
+  await mongoClient.connect();
+  await database.collection("events").createIndex({ sourceId: 1 }, { unique: true, sparse: true });
+  await database.collection("users").createIndex({ username: 1 }, { unique: true });
 
-app.listen(port, () => console.log(`UK Circus API listening on port ${port}`));
+  app.listen(port, () => console.log(`UK Circus API listening on port ${port}`));
 
-async function shutdown() {
-  await mongoClient.close();
-  process.exit(0);
-}
+  async function shutdown() {
+    await mongoClient.close();
+    process.exit(0);
+  }
 
-process.on("SIGINT", () => void shutdown());
-process.on("SIGTERM", () => void shutdown());
+  process.on("SIGINT", () => void shutdown());
+  process.on("SIGTERM", () => void shutdown());
+};
+
+void start();

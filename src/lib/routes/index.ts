@@ -1,10 +1,10 @@
 import { Router } from "express";
 import type { Db } from "mongodb";
-import { registerEventRoutes } from "./events.ts";
-import { registerMessageRoutes } from "./messages.ts";
-import { registerUserRoutes } from "./users.ts";
-import { registerWorkshopRoutes } from "./workshops.ts";
-import { createAsyncHandler, createWriteAccess } from "../helpers.ts";
+import { registerEventRoutes } from "./events";
+import { registerMessageRoutes } from "./messages";
+import { registerUserRoutes } from "./users";
+import { registerWorkshopRoutes } from "./workshops";
+import { createAsyncHandler, createWriteAccess } from "@/lib/helpers";
 
 export function createApiRouter(eventDatabase: Db, workshopsDatabase: Db, messagesDatabase: Db, apiWriteKey?: string) {
   const router = Router();

@@ -1,6 +1,6 @@
 import { ObjectId, type Collection, type Document } from "mongodb";
 import type { Request, RequestHandler, Response } from "express";
-import type { ApiEventWorkshop, Event, EventWorkshop, User, AsyncHandler, EventDocument, UserDocument, AdminMessageDocument, WorkshopDocument } from "./types.ts";
+import type { ApiEventWorkshop, Event, EventWorkshop, User, AsyncHandler, EventDocument, UserDocument, AdminMessageDocument, WorkshopDocument } from "./types";
 
 export const createWriteAccess = (apiWriteKey?: string): RequestHandler => {
   return (req, res, next) => {

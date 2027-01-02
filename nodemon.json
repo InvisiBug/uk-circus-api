@@ -1,6 +1,5 @@
 {
-  "watch": ["src"],
+  "watch": ["src", ".env"],
   "ext": "ts",
-  "ignore": ["dist", "node_modules"],
-  "exec": "node"
+  "exec": "tsx ./src/index.ts"
 }

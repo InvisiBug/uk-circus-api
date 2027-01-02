@@ -1,7 +1,7 @@
 import type { Router } from "express";
 import { ObjectId } from "mongodb";
-import { asDocument, eventCollection, normalizeEventDates, param, parseObjectId, serializeEvent } from "../helpers.ts";
-import type { EventRouteDependencies } from "../types.ts";
+import { asDocument, eventCollection, normalizeEventDates, param, parseObjectId, serializeEvent } from "@/lib/helpers";
+import type { EventRouteDependencies } from "@/lib/types";
 
 export const registerEventRoutes = (router: Router, { eventDatabase, workshopsDatabase, writeAccess, asyncHandler }: EventRouteDependencies) => {
   const events = eventCollection(eventDatabase);

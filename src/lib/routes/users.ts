@@ -1,6 +1,6 @@
 import type { Router } from "express";
-import { param, parseObjectId, serializeUser, userCollection } from "../helpers.ts";
-import type { UserRouteDependencies } from "../types.ts";
+import { param, parseObjectId, serializeUser, userCollection } from "@/lib/helpers";
+import type { UserRouteDependencies } from "@/lib/types";
 
 export const registerUserRoutes = (router: Router, { eventDatabase, writeAccess, asyncHandler }: UserRouteDependencies) => {
   const users = userCollection(eventDatabase);
