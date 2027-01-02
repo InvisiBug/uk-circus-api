@@ -3,15 +3,16 @@ import cors from "cors";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { MongoClient } from "mongodb";
 import { createApiRouter } from "./lib/routes/index";
+import { env } from "./config/env";
+
+const { mongoUri, databaseName, workshopsDatabaseName, messagesDatabaseName } = env;
 
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
-const mongoUri = process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017/uk_circus";
-const databaseName = process.env.MONGODB_DB;
-const workshopsDatabaseName = process.env.MONGODB_WORKSHOPS_DB ?? "workshops";
-const messagesDatabaseName = process.env.MONGODB_MESSAGES_DB ?? "admin_messages";
+
 const mongoClient = new MongoClient(mongoUri);
 const database = mongoClient.db(databaseName);
+
 const workshopsDatabase = mongoClient.db(workshopsDatabaseName);
 const messagesDatabase = mongoClient.db(messagesDatabaseName);
 
